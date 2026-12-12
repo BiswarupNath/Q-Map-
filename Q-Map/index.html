@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q-MAP — Quantum Readiness &amp; Supply Chain Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="risk.js" defer></script>
+  <script src="network.js" defer></script>
+  <script src="planner.js" defer></script>
+  <script src="simulator.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Dark Navy Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v7M21 7l-6.4 3.5M3 7l6.4 3.5M12 15v7"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Q-MAP</div>
+          <div class="brand-tagline">Quantum Supply Intelligence</div>
+        </div>
+        <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Close navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Platform Sections">
+        <button type="button" class="nav-item active" data-section="dashboard" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="suppliers">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
+            <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
+          </svg>
+          <span>Suppliers</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="network">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/>
+            <path d="M10.5 7.6 6.5 16.4M13.5 7.6l4 8.8M8 19h8"/>
+          </svg>
+          <span>Network Map</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="risk">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v4M12 16h.01"/>
+          </svg>
+          <span>Risk Assessment</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="evidence">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Evidence &amp; Confidence</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="planner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+            <circle cx="7" cy="6" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="17" cy="18" r="1.5" fill="currentColor"/>
+          </svg>
+          <span>PQC Migration Planner</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="simulator">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M10 2v7.31l-5.6 9.8A2 2 0 0 0 6.13 22h11.74a2 2 0 0 0 1.73-2.89L14 9.31V2"/>
+            <path d="M8.5 2h7M7 16h10"/>
+          </svg>
+          <span>Impact Simulator</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="reports">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="demo-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Fictional Demo Dataset</span>
+        </div>
+        <button type="button" id="btn-reset-demo" class="btn-sidebar-reset">
+          Reset Demo Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 id="topbar-title" class="topbar-title">Executive Dashboard</h1>
+            <p id="topbar-subtitle" class="topbar-subtitle">Quantum readiness telemetry across third-party cryptographic dependencies</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="demo-banner-chip" title="All supplier records are fictional demonstration data saved locally in your browser">
+            Demo Mode · LocalStorage
+          </span>
+          <button type="button" id="topbar-add-btn" class="btn btn-primary btn-sm">
+            + Add Supplier
+          </button>
+        </div>
+      </header>
+
+      <main class="content-container" id="main-content">
+        <!-- SECTION 1: DASHBOARD -->
+        <section id="section-dashboard" class="page-section active" aria-labelledby="topbar-title">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Suppliers Monitored</div>
+              <div class="kpi-value" id="kpi-total">0</div>
+              <div class="kpi-foot">Active supply-chain entities</div>
+            </div>
+            <div class="kpi-card kpi-critical">
+              <div class="kpi-label">Critical-Risk Suppliers</div>
+              <div class="kpi-value" id="kpi-critical">0</div>
+              <div class="kpi-foot">Score 75–100 · Immediate action</div>
+            </div>
+            <div class="kpi-card kpi-high">
+              <div class="kpi-label">High-Risk Suppliers</div>
+              <div class="kpi-value" id="kpi-high">0</div>
+              <div class="kpi-foot">Score 50–74 · Priority queue</div>
+            </div>
+            <div class="kpi-card kpi-ready">
+              <div class="kpi-label">PQC-Ready Suppliers</div>
+              <div class="kpi-value" id="kpi-ready">0</div>
+              <div class="kpi-foot">Verified/completed transition</div>
+            </div>
+            <div class="kpi-card kpi-awaiting">
+              <div class="kpi-label">Awaiting Assessment</div>
+              <div class="kpi-value" id="kpi-awaiting">0</div>
+              <div class="kpi-foot">Not Started or Assessing</div>
+            </div>
+            <div class="kpi-card kpi-accent">
+              <div class="kpi-label">Overall Supply-Chain Readiness</div>
+              <div class="kpi-value" id="kpi-readiness-pct">0%</div>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="kpi-readiness-bar" style="width: 0%"></div>
+              </div>
+              <div class="kpi-foot">Ready 100% · In Progress 50% · Assessing 15%</div>
+            </div>
+          </div>
+
+          <div class="quick-nav-bar card">
+            <span class="quick-nav-label">Quick Actions:</span>
+            <div class="quick-nav-buttons">
+              <button type="button" class="btn btn-secondary btn-sm" data-nav-target="suppliers">+ Manage Suppliers</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nav-target="network">Inspect Network Map</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nav-target="planner">View Migration Queue</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nav-target="simulator">Run What-If Simulator</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nav-target="reports">Export CSV Report</button>
+            </div>
+          </div>
+
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-header-row">
+                <h2>Quantum Risk Distribution</h2>
+                <span class="muted-text">By Risk Category</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-risk-dist" aria-label="Supplier Risk Distribution Chart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header-row">
+                <h2>PQC Migration Readiness</h2>
+                <span class="muted-text">By Implementation Stage</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-pqc-status" aria-label="PQC Readiness Status Chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-header-row">
+                <h2>Top 5 Highest-Risk Suppliers</h2>
+                <button type="button" class="btn btn-ghost btn-sm" data-nav-target="risk">Full Matrix →</button>
+              </div>
+              <div tabindex="0" role="region" aria-label="Top 5 highest risk suppliers" class="table-wrapper">
+                <table class="compact-table">
+                  <thead>
+                    <tr>
+                      <th>Supplier</th>
+                      <th>Algorithm</th>
+                      <th>Risk Score</th>
+                      <th>PQC Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-top5-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h2>Recent Supplier Activity</h2>
+                <span class="muted-text">Local Audit Trail</span>
+              </div>
+              <ul id="dash-activity-list" class="activity-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: SUPPLIERS -->
+        <section id="section-suppliers" class="page-section" hidden>
+          <div class="card toolbar-card">
+            <search class="filter-bar">
+              <div class="search-field">
+                <label for="sup-search" class="visually-hidden">Search suppliers</label>
+                <input type="search" id="sup-search" placeholder="Search by ID, name, industry, encryption, or notes..." autocomplete="off">
+              </div>
+              <div class="filter-group">
+                <label for="sup-filter-risk">Risk Level</label>
+                <select id="sup-filter-risk">
+                  <option value="ALL">All Risks</option>
+                  <option value="Critical">Critical (75–100)</option>
+                  <option value="High">High (50–74)</option>
+                  <option value="Moderate">Moderate (25–49)</option>
+                  <option value="Low">Low (0–24)</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="sup-filter-status">PQC Status</label>
+                <select id="sup-filter-status">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Not Started">Not Started</option>
+                  <option value="Assessing">Assessing</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Ready">Ready</option>
+                </select>
+              </div>
+              <button type="button" id="btn-add-supplier" class="btn btn-primary">+ Add Supplier</button>
+            </search>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h2>Monitored Suppliers (<span id="sup-count-label">0</span>)</h2>
+              <span class="muted-text">Fictional demonstration records persisted in LocalStorage</span>
+            </div>
+            <div tabindex="0" role="region" aria-label="Suppliers directory" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID / Supplier</th>
+                    <th>Industry</th>
+                    <th>Encryption</th>
+                    <th>PQC Status</th>
+                    <th>Risk Score</th>
+                    <th>Confidence</th>
+                    <th>Dependencies</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliers-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: NETWORK MAP -->
+        <section id="section-network" class="page-section" hidden>
+          <div class="card toolbar-card">
+            <div class="network-toolbar">
+              <div class="network-controls-left">
+                <div class="filter-group">
+                  <label for="net-focus-select">Focus Supplier</label>
+                  <select id="net-focus-select">
+                    <option value="">Select supplier to highlight...</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label for="net-layout-select">Layout</label>
+                  <select id="net-layout-select">
+                    <option value="breadthfirst">Hierarchical Dependency</option>
+                    <option value="cose">Force-Directed Cluster</option>
+                    <option value="concentric">Concentric by Risk</option>
+                    <option value="circle">Circular</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label for="net-filter-risk">Filter Risk</label>
+                  <select id="net-filter-risk">
+                    <option value="ALL">All Risk Levels</option>
+                    <option value="Critical">Critical Only</option>
+                    <option value="High">High Only</option>
+                    <option value="Moderate">Moderate Only</option>
+                    <option value="Low">Low Only</option>
+                  </select>
+                </div>
+              </div>
+              <div class="network-controls-right">
+                <span id="net-count-pill" class="status-pill">0 nodes · 0 links</span>
+                <button type="button" id="net-zoom-in" class="btn btn-secondary btn-sm">Zoom +</button>
+                <button type="button" id="net-zoom-out" class="btn btn-secondary btn-sm">Zoom −</button>
+                <button type="button" id="net-fit" class="btn btn-secondary btn-sm">Fit to Screen</button>
+                <button type="button" id="net-clear" class="btn btn-ghost btn-sm">Clear Highlight</button>
+              </div>
+            </div>
+            <div class="network-legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#dc2626"></i> Critical Risk</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#ea580c"></i> High Risk</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#ca8a04"></i> Moderate Risk</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#16a34a"></i> Low Risk</span>
+              <span class="legend-item"><i class="legend-ring-cyan"></i> PQC Ready Ring</span>
+              <span class="legend-item"><i class="legend-line" style="background:#2563eb"></i> Depends on (selected / hovered)</span>
+              <span class="legend-item"><i class="legend-line" style="background:#dc2626"></i> Depended on by (affected)</span>
+              <span class="legend-item legend-direction"><strong>Arrow A → B:</strong> A depends on B · top = consumers, bottom = foundations</span>
+            </div>
+          </div>
+
+          <div class="network-workspace">
+            <div class="card network-canvas-card">
+              <div id="cy-network" class="cy-container" aria-label="Interactive supply chain dependency graph"></div>
+              <div id="cy-empty-overlay" class="cy-empty-overlay" hidden>
+                <strong>No suppliers match this risk filter</strong>
+                <p>Select "All Risk Levels" or add a supplier to visualize dependencies.</p>
+              </div>
+            </div>
+            <aside class="card network-inspector-card" id="network-inspector" aria-live="polite"></aside>
+          </div>
+        </section>
+
+        <!-- SECTION 4: RISK ASSESSMENT -->
+        <section id="section-risk" class="page-section" hidden>
+          <div class="info-banner info-banner-blue">
+            <div>
+              <strong>Transparent Quantum Risk Methodology (Prototype Assumptions)</strong>
+              <p>
+                <code>Risk Score = (0.30 × Cryptographic Vulnerability) + (0.25 × Data Lifetime) + (0.25 × Business Criticality) + (0.20 × Migration Difficulty)</code>.
+                Factors are scored 0–100. <em>Note: Factor weights represent prototype demonstration assumptions, not an official regulatory or NIST standard.</em>
+              </p>
+            </div>
+            <div class="scale-pills">
+              <span class="badge badge-low">0–24 Low</span>
+              <span class="badge badge-moderate">25–49 Moderate</span>
+              <span class="badge badge-high">50–74 High</span>
+              <span class="badge badge-critical">75–100 Critical</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h2>Supplier Risk Deep-Dive</h2>
+              <div class="filter-group inline-field">
+                <label for="risk-supplier-select">Inspect Supplier:</label>
+                <select id="risk-supplier-select"></select>
+              </div>
+            </div>
+            <div id="risk-detail-panel"></div>
+          </div>
+
+          <div class="card">
+            <h2>All Suppliers Quantum Risk Matrix</h2>
+            <div tabindex="0" role="region" aria-label="Quantum risk assessment matrix" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Supplier</th>
+                    <th>Crypto Vuln (30%)</th>
+                    <th>Data Lifetime (25%)</th>
+                    <th>Criticality (25%)</th>
+                    <th>Difficulty (20%)</th>
+                    <th>Overall Risk</th>
+                    <th>Suggested Action</th>
+                  </tr>
+                </thead>
+                <tbody id="risk-matrix-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: EVIDENCE & CONFIDENCE -->
+        <section id="section-evidence" class="page-section" hidden>
+          <div class="info-banner info-banner-amber">
+            <div>
+              <strong>Evidence &amp; Confidence Is Strictly Separate From Quantum Risk</strong>
+              <p>
+                Confidence measures data completeness (50 pts), independent verification status (30 pts), and verification recency (20 pts).
+                <strong>Missing or unverified information never lowers risk and never classifies a supplier as safe or PQC-ready.</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-4" id="ev-summary-cards"></div>
+          <div id="ev-warnings"></div>
+
+          <div class="grid-two-asym">
+            <div class="card">
+              <h2>Evidence Verification Breakdown</h2>
+              <div class="chart-box-sm">
+                <canvas id="chart-evidence-status" aria-label="Evidence verification status chart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <h2>Confidence Scoring Rubric</h2>
+              <ul class="rubric-list">
+                <li><strong>50 pts · Completeness:</strong> Detailed cipher/key size, use case, retention years, criticality/difficulty, evidence artifacts, and notes.</li>
+                <li><strong>30 pts · Verification Status:</strong> Verified (30 pts), Partially Verified (16 pts), Unverified (0 pts).</li>
+                <li><strong>20 pts · Recency:</strong> ≤90 days (20 pts), 91–180 days (14 pts), 181–365 days (7 pts), &gt;365 days (2 pts), Missing (0 pts).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Supplier Evidence &amp; Verification Audit</h2>
+            <div tabindex="0" role="region" aria-label="Supplier evidence and confidence table" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Supplier</th>
+                    <th>Confidence %</th>
+                    <th>Verification Status</th>
+                    <th>Last Verified Date</th>
+                    <th>Missing Information</th>
+                    <th>Risk vs Confidence</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="evidence-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: PQC MIGRATION PLANNER -->
+        <section id="section-planner" class="page-section" hidden>
+          <div class="standards-strip">
+            <div class="std-card">
+              <span class="std-tag">ML-KEM (FIPS 203)</span>
+              <p>Module-Lattice Key Encapsulation Mechanism — replaces RSA/ECDH key exchange and TLS key transport.</p>
+            </div>
+            <div class="std-card">
+              <span class="std-tag">ML-DSA (FIPS 204)</span>
+              <p>Module-Lattice Digital Signature Algorithm — replaces RSA/ECDSA for API auth, certs, and software signing.</p>
+            </div>
+            <div class="std-card">
+              <span class="std-tag">SLH-DSA (FIPS 205)</span>
+              <p>Stateless Hash-Based Digital Signature — conservative anchor for long-lived Root CAs and firmware.</p>
+            </div>
+          </div>
+
+          <div class="card toolbar-card">
+            <div class="planner-header-bar">
+              <div id="planner-summary" class="mini-stats-row"></div>
+              <div class="filter-group inline-field">
+                <label for="planner-filter-status">Filter Migration Status:</label>
+                <select id="planner-filter-status">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Not Started">Not Started</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h2>Prioritized PQC Migration Roadmap</h2>
+              <span class="muted-text">Ordered by Risk Score, Business Criticality, Data Lifetime &amp; Complexity</span>
+            </div>
+            <div tabindex="0" role="region" aria-label="PQC migration priority table" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Priority</th>
+                    <th>Supplier</th>
+                    <th>Risk Score</th>
+                    <th>Target NIST Standard</th>
+                    <th>Recommended Action</th>
+                    <th>Migration Status</th>
+                    <th>Suggested Next Step</th>
+                  </tr>
+                </thead>
+                <tbody id="planner-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 7: WHAT-IF IMPACT SIMULATOR -->
+        <section id="section-simulator" class="page-section" hidden>
+          <div class="info-banner info-banner-cyan">
+            <div>
+              <strong>Simulated Projection Notice</strong>
+              <p>
+                Outputs in this simulator are <strong>modeled projections</strong> based on prototype risk assumptions — they do not constitute a formal security certification or verified vendor compliance attestation.
+              </p>
+            </div>
+          </div>
+
+          <div class="card toolbar-card">
+            <div class="sim-controls-grid">
+              <div class="field">
+                <label for="sim-supplier-select">1. Select Supplier to Upgrade</label>
+                <select id="sim-supplier-select"></select>
+              </div>
+              <div class="field">
+                <label for="sim-scheme-select">2. Target PQC Solution</label>
+                <select id="sim-scheme-select">
+                  <option value="ML-KEM-768">Hybrid ML-KEM-768 (FIPS 203) — Key Exchange / TLS</option>
+                  <option value="ML-DSA-65">ML-DSA-65 (FIPS 204) — Digital Signatures / API Auth</option>
+                  <option value="SLH-DSA">SLH-DSA (FIPS 205) — Stateless Root CA / Firmware</option>
+                  <option value="AES-256-MLKEM">AES-256-GCM + ML-KEM-1024 Key Wrapping</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sim-lifetime-select">3. Optional Data Retention Policy</label>
+                <select id="sim-lifetime-select">
+                  <option value="">Keep Current Retention</option>
+                  <option value="5">Reduce Sensitive Retention to 5 Years</option>
+                  <option value="2">Minimize Ephemeral Retention to 2 Years</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sim-difficulty-select">4. Post-Upgrade Agility</label>
+                <select id="sim-difficulty-select">
+                  <option value="">Keep Current Complexity</option>
+                  <option value="Low">Crypto-Agile Stack (Low Difficulty)</option>
+                  <option value="Moderate">Standardized Wrapper (Moderate)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="sim-results"></div>
+        </section>
+
+        <!-- SECTION 8: REPORTS -->
+        <section id="section-reports" class="page-section" hidden>
+          <div class="card toolbar-card">
+            <div class="card-header-row">
+              <div>
+                <h2>Quantum Readiness Executive Report</h2>
+                <p class="muted-text" id="rep-generated-at">Generated locally from current browser state (Fictional Demo Data)</p>
+              </div>
+              <div class="report-actions">
+                <button type="button" id="btn-export-csv" class="btn btn-primary">Export Suppliers CSV</button>
+                <button type="button" id="btn-print-report" class="btn btn-secondary">Print / Save PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-4" id="rep-summary-grid"></div>
+
+          <div class="grid-two">
+            <div class="card">
+              <h3>Supplier Risk Distribution</h3>
+              <div id="rep-risk-dist"></div>
+            </div>
+            <div class="card">
+              <h3>Evidence &amp; Confidence Summary</h3>
+              <div id="rep-evidence-summary"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Critical &amp; High-Risk Suppliers</h3>
+            <div tabindex="0" role="region" aria-label="Critical and high risk suppliers report" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Supplier</th>
+                    <th>Encryption</th>
+                    <th>Risk Score</th>
+                    <th>Confidence</th>
+                    <th>PQC Status</th>
+                    <th>Key Exposure Driver</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-high-risk-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Migration Priority Queue Summary</h3>
+            <div tabindex="0" role="region" aria-label="Migration priority report" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Priority</th>
+                    <th>Supplier</th>
+                    <th>Risk</th>
+                    <th>Target NIST PQC Standard</th>
+                    <th>Status</th>
+                    <th>Next Step</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-migration-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT SUPPLIER -->
+  <dialog id="supplier-form-dialog" class="modal-dialog modal-lg" closedby="any" aria-labelledby="form-dialog-title">
+    <form id="supplier-form" novalidate>
+      <div class="modal-header">
+        <h1 id="form-dialog-title">Add Supplier</h1>
+        <button type="button" class="modal-close-x" id="form-close-x" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="form-error-summary" class="form-error-summary" role="alert" hidden></div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="f-id">Supplier ID <span aria-hidden="true">*</span></label>
+            <input type="text" id="f-id" name="id" required pattern="[A-Za-z0-9\-_]{3,20}" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-describedby="f-id-err">
+            <span class="field-hint">Format e.g. SUP-019 (unique)</span>
+            <span class="field-error" id="f-id-err"></span>
+          </div>
+
+          <div class="field">
+            <label for="f-name">Supplier Name <span aria-hidden="true">*</span></label>
+            <input type="text" id="f-name" name="name" required minlength="2" maxlength="100" aria-describedby="f-name-err">
+            <span class="field-error" id="f-name-err"></span>
+          </div>
+
+          <div class="field">
+            <label for="f-industry">Industry <span aria-hidden="true">*</span></label>
+            <input type="text" id="f-industry" name="industry" list="industry-suggestions" required maxlength="60" aria-describedby="f-industry-err">
+            <datalist id="industry-suggestions">
+              <option value="Financial Services">
+              <option value="Healthcare & Biotech">
+              <option value="Cloud & Infrastructure">
+              <option value="Telecommunications">
+              <option value="Defense & Aerospace">
+              <option value="Identity & PKI">
+              <option value="Energy & Utilities">
+              <option value="Logistics & Maritime">
+              <option value="Retail & E-Commerce">
+              <option value="Semiconductors">
+            </datalist>
+            <span class="field-error" id="f-industry-err"></span>
+          </div>
+
+          <div class="field">
+            <label for="f-enc-method">Encryption Method <span aria-hidden="true">*</span></label>
+            <select id="f-enc-method" name="encryptionMethod" required>
+              <option value="RSA">RSA (Asymmetric — Quantum Vulnerable)</option>
+              <option value="ECC">ECC (Asymmetric — Quantum Vulnerable)</option>
+              <option value="AES">AES (Symmetric — Grover Margin Check)</option>
+              <option value="Other">Other (PQC / Hybrid / Custom)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-enc-detail">Cipher / Key Size Detail</label>
+            <input type="text" id="f-enc-detail" name="encryptionDetail" maxlength="120" placeholder="e.g. RSA-2048 TLS 1.2 or AES-256-GCM">
+          </div>
+
+          <div class="field">
+            <label for="f-use-case">Cryptographic Use Case <span aria-hidden="true">*</span></label>
+            <select id="f-use-case" name="cryptoUseCase" required>
+              <option value="Key Exchange / TLS">Key Exchange / TLS</option>
+              <option value="Digital Signatures / Code Signing">Digital Signatures / Code Signing</option>
+              <option value="PKI / Root Certificates">PKI / Root Certificates</option>
+              <option value="Data at Rest / Symmetric">Data at Rest / Symmetric</option>
+              <option value="Hybrid / Mixed">Hybrid / Mixed</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-pqc-status">PQC Status <span aria-hidden="true">*</span></label>
+            <select id="f-pqc-status" name="pqcStatus" required>
+              <option value="Not Started">Not Started</option>
+              <option value="Assessing">Assessing</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Ready">Ready</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-lifetime">Data / Record Lifetime (Years) <span aria-hidden="true">*</span></label>
+            <input type="number" id="f-lifetime" name="dataLifetimeYears" min="1" max="100" step="1" required aria-describedby="f-lifetime-err">
+            <span class="field-error" id="f-lifetime-err"></span>
+          </div>
+
+          <div class="field">
+            <label for="f-criticality">Business Criticality <span aria-hidden="true">*</span></label>
+            <select id="f-criticality" name="businessCriticality" required>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Mission-Critical">Mission-Critical</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-difficulty">Migration Difficulty <span aria-hidden="true">*</span></label>
+            <select id="f-difficulty" name="migrationDifficulty" required>
+              <option value="Low">Low</option>
+              <option value="Moderate">Moderate</option>
+              <option value="High">High</option>
+              <option value="Very High">Very High</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-evidence-status">Evidence Status <span aria-hidden="true">*</span></label>
+            <select id="f-evidence-status" name="evidenceStatus" required>
+              <option value="Verified">Verified</option>
+              <option value="Partially Verified">Partially Verified</option>
+              <option value="Unverified">Unverified</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-verified-date">Last Verified Date</label>
+            <input type="date" id="f-verified-date" name="lastVerifiedDate" aria-describedby="f-date-err">
+            <span class="field-error" id="f-date-err"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-artifacts">Supporting Evidence Artifacts (CBOM, SOC2, TLS Scan)</label>
+          <input type="text" id="f-artifacts" name="evidenceArtifacts" maxlength="160" placeholder="Leave blank if no evidence submitted yet">
+        </div>
+
+        <div class="field">
+          <span class="field-label-text">Dependencies (Suppliers that this supplier depends on)</span>
+          <div id="f-dependencies-box" class="deps-checklist" role="group" aria-label="Upstream supplier dependencies"></div>
+        </div>
+
+        <div class="field">
+          <label for="f-notes">Assessment Notes</label>
+          <textarea id="f-notes" name="notes" rows="3" maxlength="500" placeholder="Cryptographic context, HNDL risks, or vendor roadmap details..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="form-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button type="submit" id="form-save-btn" class="btn btn-primary">Save Supplier</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 2: VIEW SUPPLIER DETAILS -->
+  <dialog id="supplier-detail-dialog" class="modal-dialog modal-lg" closedby="any" aria-labelledby="detail-dialog-title">
+    <div class="modal-header">
+      <h1 id="detail-dialog-title">Supplier Profile</h1>
+      <button type="button" class="modal-close-x" id="detail-close-x" aria-label="Close profile">&times;</button>
+    </div>
+    <div class="modal-body" id="detail-dialog-body"></div>
+    <div class="modal-footer">
+      <button type="button" id="detail-edit-btn" class="btn btn-secondary">Edit Supplier</button>
+      <button type="button" id="detail-close-btn" class="btn btn-primary">Close</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL 3: CONFIRMATION DIALOG -->
+  <dialog id="confirm-dialog" class="modal-dialog modal-sm" closedby="any" aria-labelledby="confirm-dialog-title">
+    <div class="modal-header">
+      <h1 id="confirm-dialog-title">Confirm Action</h1>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-dialog-message"></p>
+    </div>
+    <form method="dialog" class="modal-footer">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+      <button type="submit" value="confirm" id="confirm-ok-btn" class="btn btn-danger">Confirm</button>
+    </form>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+</body>
+</html>
